@@ -14,26 +14,116 @@ namespace part2
 {
 	struct pair_hash {
 		inline std::size_t operator()(const std::pair<int, int>& v) const {
-			return v.first ^ v.second;
+			return v.first ^ v.second * 3;
 		}
 	};
 	std::unordered_set<std::pair<int, int>, pair_hash> uniquePositions;
 
-	
+	std::vector<std::pair<int, int>> knotPositions;
 
-	void follow(std::pair<int, int>& head, std::pair<int, int>& tail)
+	void nextTailPosition()
 	{
-		if (std::abs(head.first - tail.first) > 1 || std::abs(head.second - tail.second) > 1)
+		for(int i = 0 ; i < knotPositions.size() - 1; i++)
 		{
-			uniquePositions.insert(std::make_pair(tail.first, tail.second));
+			const std::pair<int, int> difference = std::make_pair(knotPositions[i].first - knotPositions[i + 1].first, knotPositions[i].second - knotPositions[i + 1].second);
+
+			int dx = 0, dy = 0;
+
+			if(difference.first == 0 && difference.second == 2)
+			{
+				dx = 0;
+				dy = 1;
+			}
+			else if (difference.first == 0 && difference.second == -2)
+			{
+				dx = 0;
+				dy = -1;
+			}
+			else if (difference.first == 2 && difference.second == 0)
+			{
+				dx = 1;
+				dy = 0;
+			}
+			else if (difference.first == -2 && difference.second == 0)
+			{
+				dx = -1;
+				dy = 0;
+			}
+			else if(difference.first == 2 && difference.second == 1)
+			{
+				dx = 1;
+				dy = 1;
+			}
+			else if(difference.first == 2 && difference.second == -1)
+			{
+				dx = 1;
+				dy = -1;
+			}
+			else if(difference.first == -2 && difference.second == 1)
+			{
+				dx = -1;
+				dy = 1;
+			}
+			else if (difference.first == -2 && difference.second == -1)
+			{
+				dx = -1;
+				dy = -1;
+			}
+			else if (difference.first == 1 && difference.second == 2)
+			{
+				dx = 1;
+				dy = 1;
+			}
+			else if (difference.first == 1 && difference.second == -2)
+			{
+				dx = 1;
+				dy = -1;
+			}
+			else if (difference.first == -1 && difference.second == 2)
+			{
+				dx = -1;
+				dy = 1;
+			}
+			else if (difference.first == -1 && difference.second == -2)
+			{
+				dx = -1;
+				dy = -1;
+			}
+			else if(difference.first == -2 && difference.second == -2)
+			{
+				dx = -1;
+				dy = -1;
+			}
+			else if (difference.first == 2 && difference.second == 2)
+			{
+				dx = 1;
+				dy = 1;
+			}
+			else if (difference.first == -2 && difference.second == 2)
+			{
+				dx = -1;
+				dy = 1;
+			}
+			else if (difference.first == 2 && difference.second == -2)
+			{
+				dx = 1;
+				dy = -1;
+			}
+			else
+			{
+
+			}
+			knotPositions[i + 1].first += dx;
+			knotPositions[i + 1].second += dy;
+
+			uniquePositions.insert(knotPositions.back());
 		}
-		std::cout << "Head: " << head.first << ", " << head.second << std::endl;
 	}
+	
 
 	void init()
 	{
 
-		std::vector<std::pair<int, int>> knotPositions;
 		for(int i = 0; i < 10 ; i++)
 		{
 			knotPositions.push_back(std::make_pair(0, 0));
@@ -44,6 +134,8 @@ namespace part2
 		std::fstream file;
 		std::string line;
 		file.open("input.txt");
+		uniquePositions.insert(std::make_pair(0,0));
+
 		while (std::getline(file, line))
 		{
 			std::stringstream ss(line);
@@ -51,40 +143,51 @@ namespace part2
 
 			if (line == "U")
 			{
-				head->first--;
-
-				for (int i = knotPositions.size() - 1; i > 0; i--)
+				ss >> line;
+				for(int i = 0; i < std::stoi(line) ; i++)
 				{
-					follow(knotPositions[i], knotPositions[i - 1]);
+					head->first++;
+					nextTailPosition();
 				}
 			}
 			else if (line == "D")
 			{
-				head->first++;
-				for (int i = knotPositions.size() - 1; i > 0; i--)
+				ss >> line;
+				for (int i = 0; i < std::stoi(line); i++)
 				{
-					follow(knotPositions[i], knotPositions[i - 1]);
+					head->first--;
+
+					nextTailPosition();
 				}
 			}
 			else if (line == "L")
 			{
-				head->second--;
-				for (int i = knotPositions.size() - 1; i > 0; i--)
+				ss >> line;
+
+				for (int i = 0; i < std::stoi(line); i++)
 				{
-					follow(knotPositions[i], knotPositions[i - 1]);
+					head->second--;
+
+					nextTailPosition();
 				}
 			}
 			else if (line == "R")
 			{
-				head->second++;
-				for (int i = knotPositions.size() - 1; i > 0; i--)
+				ss >> line;
+
+				for (int i = 0; i < std::stoi(line); i++)
 				{
-					follow(knotPositions[i], knotPositions[i - 1]);
+					head->second++;
+					nextTailPosition();
 				}
+
 			}
+
+			//std::cout << knotPositions[9].first << " " << knotPositions[9].second << std::endl;
 		}
-		std::cout << "Unique Positions: " << uniquePositions.size() << std::endl;
+		std::cout << "Unique Positions: " << uniquePositions.size()  << std::endl;
 	}
+	
 	
 }
 #endif
